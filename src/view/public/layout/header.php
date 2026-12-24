@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Shoe Shop</title>
     <link rel="stylesheet" href="assets/style.css">
+    <script src="assets/app.js" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -13,7 +14,7 @@
         <a href="?r=home">หน้าแรก</a>
         <a href="?r=products">สินค้าทั้งหมด</a>
         <?php if (isset($_SESSION['user'])): ?>
-            <?php if (isAdmin()): ?><a href="?r=admin">หลังบ้าน</a><?php endif; ?>
+            <?php if (isAdmin()): ?><a href="/admin/">หลังบ้าน</a><?php endif; ?>
             <a href="?r=orders">คำสั่งซื้อ</a>
             <a href="?r=profile">โปรไฟล์</a>
             <a href="?r=logout">ออกจากระบบ</a>

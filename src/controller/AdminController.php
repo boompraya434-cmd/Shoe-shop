@@ -5,7 +5,7 @@ class AdminController extends BaseController
     public function dashboard(): void
     {
         $this->requireAdmin();
-        $this->render(__DIR__ . '/../view/admin/dashboard.php', [
+        $this->renderAdmin(__DIR__ . '/../view/admin/dashboard.php', [
             'summary' => $this->orderModel->salesSummary(),
             'productCount' => count($this->productModel->getAll()),
             'userCount' => count($this->userModel->getAll()),
@@ -16,7 +16,7 @@ class AdminController extends BaseController
     public function products(): void
     {
         $this->requireAdmin();
-        $this->render(__DIR__ . '/../view/admin/products.php', [
+        $this->renderAdmin(__DIR__ . '/../view/admin/products.php', [
             'products' => $this->productModel->getAll(),
             'categories' => $this->productModel->categories(),
         ]);
@@ -42,9 +42,19 @@ class AdminController extends BaseController
             $success = $id
                 ? $this->productModel->update($id, $data)
                 : $this->productModel->create($data);
+            if ($success) {
+                $savedId = $id ?: (int) $this->db->lastInsertId();
+                $sizes = array_filter(array_map(
+                    'trim',
+                    explode(',', (string) ($_POST['sizes'] ?? ''))
+                ));
+                if ($sizes) {
+                    $this->productModel->saveSizes($savedId, $sizes, (int) $data['stock']);
+                }
+            }
             $this->flash($success ? 'success' : 'error', $success ? 'บันทึกสินค้าสำเร็จ' : 'ไม่สามารถบันทึกสินค้าได้');
         }
-        $this->redirect('admin-products');
+        $this->redirect('products');
     }
 
     public function deleteProduct(): void
@@ -52,13 +62,13 @@ class AdminController extends BaseController
         $this->requireAdmin();
         $success = $this->productModel->delete((int) ($_GET['id'] ?? 0));
         $this->flash($success ? 'success' : 'error', $success ? 'ลบสินค้าสำเร็จ' : 'ไม่สามารถลบสินค้าได้');
-        $this->redirect('admin-products');
+        $this->redirect('products');
     }
 
     public function users(): void
     {
         $this->requireAdmin();
-        $this->render(__DIR__ . '/../view/admin/users.php', [
+        $this->renderAdmin(__DIR__ . '/../view/admin/users.php', [
             'users' => $this->userModel->getAll(),
         ]);
     }
@@ -72,9 +82,9 @@ class AdminController extends BaseController
                 (string) ($_POST['status'] ?? 'รออนุมัติ')
             );
             $this->flash($success ? 'success' : 'error', $success ? 'อัปเดตสถานะสำเร็จ' : 'อัปเดตสถานะไม่สำเร็จ');
-            $this->redirect('admin-orders');
+            $this->redirect('orders');
         }
-        $this->render(__DIR__ . '/../view/admin/orders.php', [
+        $this->renderAdmin(__DIR__ . '/../view/admin/orders.php', [
             'orders' => $this->orderModel->getAll(),
         ]);
     }
@@ -89,9 +99,9 @@ class AdminController extends BaseController
                 ? $this->productModel->updateCategory($id, $name)
                 : $this->productModel->createCategory($name));
             $this->flash($success ? 'success' : 'error', $success ? 'บันทึกหมวดหมู่สำเร็จ' : 'ไม่สามารถบันทึกหมวดหมู่ได้');
-            $this->redirect('admin-categories');
+            $this->redirect('categories');
         }
-        $this->render(__DIR__ . '/../view/admin/categories.php', [
+        $this->renderAdmin(__DIR__ . '/../view/admin/categories.php', [
             'categories' => $this->productModel->categories(),
         ]);
     }
@@ -102,7 +112,7 @@ class AdminController extends BaseController
         $id = (int) ($_GET['id'] ?? 0);
         $success = $this->productModel->deleteCategory($id);
         $this->flash($success ? 'success' : 'error', $success ? 'ลบหมวดหมู่สำเร็จ' : 'ไม่สามารถลบหมวดหมู่ที่มีสินค้าอยู่ได้');
-        $this->redirect('admin-categories');
+        $this->redirect('categories');
     }
 
     private function uploadProductImage(array $file): ?string

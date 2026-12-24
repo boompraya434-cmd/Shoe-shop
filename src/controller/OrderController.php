@@ -32,7 +32,7 @@ class OrderController extends BaseController
                 }
             }
         }
-        $this->render(__DIR__ . '/../view/user/checkout.php', [
+        $this->render(__DIR__ . '/../view/public/user/checkout.php', [
             'cartTotal' => $cartTotal,
             'error' => $error,
         ]);
@@ -44,7 +44,7 @@ class OrderController extends BaseController
         $orders = $this->isAdmin()
             ? $this->orderModel->getAll()
             : $this->orderModel->getByUser((int) $_SESSION['user']['id']);
-        $this->render(__DIR__ . '/../view/user/orders.php', ['orders' => $orders]);
+        $this->render(__DIR__ . '/../view/public/user/orders.php', ['orders' => $orders]);
     }
 
     public function detail(): void
@@ -54,12 +54,12 @@ class OrderController extends BaseController
         if (!$order || (!$this->isAdmin() && (int) $order['user_id'] !== (int) $_SESSION['user']['id'])) {
             $this->notFound();
         }
-        $this->render(__DIR__ . '/../view/user/order-detail.php', ['order' => $order]);
+        $this->render(__DIR__ . '/../view/public/user/order-detail.php', ['order' => $order]);
     }
 
     private function notFound(): never
     {
         http_response_code(404);
-        $this->render(__DIR__ . '/../view/404.php', []);
+        $this->render(__DIR__ . '/../view/public/404.php', []);
     }
 }

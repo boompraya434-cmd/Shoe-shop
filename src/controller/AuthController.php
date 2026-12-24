@@ -22,7 +22,7 @@ class AuthController extends BaseController
                 $error = 'ไม่สามารถสมัครสมาชิกได้';
             }
         }
-        $this->render(__DIR__ . '/../view/auth/register.php', ['error' => $error]);
+        $this->render(__DIR__ . '/../view/public/auth/register.php', ['error' => $error]);
     }
 
     public function login(): void
@@ -40,11 +40,15 @@ class AuthController extends BaseController
                     'role' => $account['role'],
                 ];
                 $this->flash('success', 'เข้าสู่ระบบสำเร็จ');
-                $this->redirect($this->isAdmin() ? 'admin' : 'home');
+                if ($this->isAdmin()) {
+                    header('Location: /admin/');
+                    exit;
+                }
+                $this->redirect('home');
             }
             $error = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
         }
-        $this->render(__DIR__ . '/../view/auth/login.php', ['error' => $error]);
+        $this->render(__DIR__ . '/../view/public/auth/login.php', ['error' => $error]);
     }
 
     public function logout(): void
@@ -95,7 +99,7 @@ class AuthController extends BaseController
             }
         }
 
-        $this->render(__DIR__ . '/../view/user/profile.php', [
+        $this->render(__DIR__ . '/../view/public/user/profile.php', [
             'profile' => $profile,
             'error' => $error,
         ]);

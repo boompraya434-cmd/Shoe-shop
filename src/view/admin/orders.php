@@ -1,9 +1,9 @@
 <section class="admin-layout">
     <aside class="admin-nav">
         <h2>จัดการร้านค้า</h2>
-        <a href="?r=admin">ภาพรวม</a><a href="?r=admin-products">สินค้า</a>
-        <a href="?r=admin-categories">หมวดหมู่</a>
-        <a href="?r=admin-users">ผู้ใช้งาน</a><a class="active" href="?r=admin-orders">คำสั่งซื้อ</a>
+        <a href="./">ภาพรวม</a><a href="./?r=products">สินค้า</a>
+        <a href="./?r=categories">หมวดหมู่</a>
+        <a href="./?r=users">ผู้ใช้งาน</a><a class="active" href="./?r=orders">คำสั่งซื้อ</a>
     </aside>
     <div class="admin-content">
         <section class="page-header"><span class="eyebrow">ORDERS</span><h1>คำสั่งซื้อและการจัดส่ง</h1></section>
@@ -11,7 +11,7 @@
             <table>
                 <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ยอดรวม</th><th>วันที่</th><th>สถานะ</th><th></th></tr></thead>
                 <tbody>
-                <?php foreach ($orders as $order): ?>
+                <?php $orders = $orders ?? []; foreach ($orders as $order): ?>
                     <tr>
                         <td>#<?= $order['id'] ?></td><td><?= htmlspecialchars($order['customer_name']) ?></td>
                         <td><?= number_format((float) $order['total']) ?> บาท</td>

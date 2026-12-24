@@ -4,7 +4,7 @@ class ProductController extends BaseController
 {
     public function home(): void
     {
-        $this->render(__DIR__ . '/../view/user/home.php', [
+        $this->render(__DIR__ . '/../view/public/user/home.php', [
             'products' => array_slice($this->productModel->getAll(), 0, 6),
             'categories' => $this->productModel->categories(),
         ]);
@@ -28,7 +28,7 @@ class ProductController extends BaseController
             $page,
             9
         );
-        $this->render(__DIR__ . '/../view/user/products.php', [
+        $this->render(__DIR__ . '/../view/public/user/products.php', [
             'products' => $result['items'],
             'categories' => $this->productModel->categories(),
             'categoryId' => $categoryId,
@@ -48,12 +48,17 @@ class ProductController extends BaseController
         if (!$product) {
             $this->notFound();
         }
-        $this->render(__DIR__ . '/../view/user/product-detail.php', ['product' => $product]);
+        $sizes = $this->productModel->variants((int) $product['id']);
+        $this->render(__DIR__ . '/../view/public/user/product-detail.php', [
+            'product' => $product,
+            'sizes' => $sizes,
+        ]);
     }
 
     public function notFound(): never
     {
         http_response_code(404);
-        $this->render(__DIR__ . '/../view/404.php', []);
+        $this->render(__DIR__ . '/../view/public/404.php', []);
+        exit;
     }
 }

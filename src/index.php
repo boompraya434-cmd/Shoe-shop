@@ -11,7 +11,6 @@ require_once __DIR__ . '/controller/AuthController.php';
 require_once __DIR__ . '/controller/ProductController.php';
 require_once __DIR__ . '/controller/CartController.php';
 require_once __DIR__ . '/controller/OrderController.php';
-require_once __DIR__ . '/controller/AdminController.php';
 
 function isAdmin(): bool
 {
@@ -40,7 +39,6 @@ $auth = new AuthController($db, $userModel, $productModel, $orderModel);
 $products = new ProductController($db, $userModel, $productModel, $orderModel);
 $cart = new CartController($db, $userModel, $productModel, $orderModel);
 $orderController = new OrderController($db, $userModel, $productModel, $orderModel);
-$adminController = new AdminController($db, $userModel, $productModel, $orderModel);
 $route = $_GET['r'] ?? 'home';
 
 switch ($route) {
@@ -59,14 +57,6 @@ switch ($route) {
     case 'checkout': $orderController->checkout(); break;
     case 'orders': $orderController->list(); break;
     case 'order-detail': $orderController->detail(); break;
-    case 'admin': $adminController->dashboard(); break;
-    case 'admin-products': $adminController->products(); break;
-    case 'admin-product-save': $adminController->saveProduct(); break;
-    case 'admin-product-delete': $adminController->deleteProduct(); break;
-    case 'admin-users': $adminController->users(); break;
-    case 'admin-orders': $adminController->orders(); break;
-    case 'admin-categories': $adminController->categories(); break;
-    case 'admin-category-delete': $adminController->deleteCategory(); break;
     case '404': $products->notFound(); break;
     case 'home':
     default:

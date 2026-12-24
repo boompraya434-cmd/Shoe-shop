@@ -5,10 +5,20 @@
         <h1><?= htmlspecialchars($product['name']) ?></h1>
         <strong class="detail-price"><?= number_format((float) $product['price']) ?> บาท</strong>
         <p><?= nl2br(htmlspecialchars($product['description'])) ?></p>
-        <p class="stock">คงเหลือ <?= (int) $product['stock'] ?> คู่</p>
+        <p class="stock">เลือกไซส์และจำนวนที่ต้องการ</p>
         <?php if ((int) $product['stock'] > 0): ?>
             <form method="post" action="?r=cart" class="add-cart">
                 <input type="hidden" name="id" value="<?= $product['id'] ?>">
+                <label>ไซส์
+                    <select name="size" class="size-select" required>
+                        <option value="">เลือกไซส์</option>
+                        <?php foreach ($sizes as $size): ?>
+                            <option value="<?= htmlspecialchars($size['size']) ?>">
+                                <?= htmlspecialchars($size['size']) ?> (เหลือ <?= (int) $size['stock'] ?> คู่)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
                 <label>จำนวน
                     <input type="number" name="quantity" value="1" min="1" max="<?= (int) $product['stock'] ?>">
                 </label>

@@ -24,15 +24,30 @@ class Order
             $orderId = (int) $this->db->lastInsertId();
 
             $itemStmt = $this->db->prepare("
-                INSERT INTO order_items (order_id, product_id, product_name, price, quantity)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO order_items (order_id, product_id, product_name, size, price, quantity)
+                VALUES (?, ?, ?, ?, ?, ?)
             ");
-            $stockStmt = $this->db->prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?");
+            $productStockStmt = $this->db->prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?");
+            $variantStockStmt = $this->db->prepare("UPDATE product_sizes SET stock = stock - ? WHERE id = ? AND stock >= ?");
             foreach ($cart as $item) {
-                $itemStmt->execute([$orderId, $item['id'], $item['name'], $item['price'], $item['quantity']]);
-                $stockStmt->execute([$item['quantity'], $item['id'], $item['quantity']]);
-                if ($stockStmt->rowCount() !== 1) {
-                    throw new RuntimeException('สินค้า "' . $item['name'] . '" มีสต็อกไม่เพียงพอ');
+                $itemStmt->execute([
+                    $orderId,
+                    $item['id'],
+                    $item['name'],
+                    $item['size'] ?? null,
+                    $item['price'],
+                    $item['quantity'],
+                ]);
+                if (!empty($item['variant_id'])) {
+                    $variantStockStmt->execute([$item['quantity'], $item['variant_id'], $item['quantity']]);
+                    if ($variantStockStmt->rowCount() !== 1) {
+                        throw new RuntimeException('ไซส์ ' . ($item['size'] ?? '') . ' ของสินค้า "' . $item['name'] . '" มีสต็อกไม่เพียงพอ');
+                    }
+                } else {
+                    $productStockStmt->execute([$item['quantity'], $item['id'], $item['quantity']]);
+                    if ($productStockStmt->rowCount() !== 1) {
+                        throw new RuntimeException('สินค้า "' . $item['name'] . '" มีสต็อกไม่เพียงพอ');
+                    }
                 }
             }
 

@@ -7,12 +7,12 @@
 <section class="admin-layout">
     <aside class="admin-nav">
         <h2>จัดการร้านค้า</h2>
-        <a class="active" href="?r=admin">ภาพรวม</a>
-        <a href="?r=admin-products">สินค้า</a>
-        <a href="?r=admin-categories">หมวดหมู่</a>
-        <a href="?r=admin-users">ผู้ใช้งาน</a>
-        <a href="?r=admin-orders">คำสั่งซื้อ</a>
-        <a href="?r=home">ไปหน้าเว็บ</a>
+        <a class="active" href="./">ภาพรวม</a>
+        <a href="./?r=products">สินค้า</a>
+        <a href="./?r=categories">หมวดหมู่</a>
+        <a href="./?r=users">ผู้ใช้งาน</a>
+        <a href="./?r=orders">คำสั่งซื้อ</a>
+        <a href="/index.php?r=home">ไปหน้าเว็บ</a>
     </aside>
     <div class="admin-content">
         <section class="page-header">

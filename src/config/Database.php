@@ -230,10 +230,30 @@ class Database
                 order_id INT NOT NULL,
                 product_id INT NULL,
                 product_name VARCHAR(150) NOT NULL,
+                size VARCHAR(20) NULL,
                 price DECIMAL(10,2) NOT NULL,
                 quantity INT NOT NULL,
                 FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
                 FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+            )
+        ");
+        $sizeColumn = $db->prepare("
+            SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'order_items' AND COLUMN_NAME = 'size'
+        ");
+        $sizeColumn->execute();
+        if ((int) $sizeColumn->fetchColumn() === 0) {
+            $db->exec("ALTER TABLE order_items ADD COLUMN size VARCHAR(20) NULL AFTER product_name");
+        }
+
+        $db->exec("
+            CREATE TABLE IF NOT EXISTS product_sizes (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                product_id INT NOT NULL,
+                size VARCHAR(20) NOT NULL,
+                stock INT NOT NULL DEFAULT 0,
+                UNIQUE KEY unique_product_size (product_id, size),
+                FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
             )
         ");
 
@@ -261,6 +281,17 @@ class Database
             $stmt = $db->prepare("INSERT INTO products (category_id, name, description, price, stock, image) VALUES (?, ?, ?, ?, ?, ?)");
             foreach ($products as $product) {
                 $stmt->execute($product);
+            }
+        }
+
+        $missingSizes = $db->query("SELECT COUNT(*) FROM product_sizes")->fetchColumn();
+        if ((int) $missingSizes === 0) {
+            $insertSize = $db->prepare("INSERT IGNORE INTO product_sizes (product_id, size, stock) VALUES (?, ?, ?)");
+            $allProducts = $db->query("SELECT id, stock FROM products")->fetchAll();
+            foreach ($allProducts as $product) {
+                foreach (['36', '37', '38', '39', '40', '41', '42', '43'] as $size) {
+                    $insertSize->execute([$product['id'], $size, (int) $product['stock']]);
+                }
             }
         }
     }

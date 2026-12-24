@@ -19,7 +19,8 @@ abstract class BaseController
     {
         if (!isset($_SESSION['user'])) {
             $_SESSION['flash'] = ['type' => 'warning', 'message' => 'กรุณาเข้าสู่ระบบก่อนดำเนินการ'];
-            header('Location: ?r=login');
+            $isAdminEntry = strpos(str_replace('\\', '/', $_SERVER['PHP_SELF']), '/admin/') !== false;
+            header('Location: ' . ($isAdminEntry ? '/index.php?r=login' : '?r=login'));
             exit;
         }
     }
@@ -28,7 +29,8 @@ abstract class BaseController
     {
         $this->requireLogin();
         if (!$this->isAdmin()) {
-            header('Location: ?r=home');
+            $isAdminEntry = strpos(str_replace('\\', '/', $_SERVER['PHP_SELF']), '/admin/') !== false;
+            header('Location: ' . ($isAdminEntry ? '/index.php?r=home' : '?r=home'));
             exit;
         }
     }
@@ -36,9 +38,17 @@ abstract class BaseController
     protected function render(string $view, array $data = []): void
     {
         extract($data);
-        require __DIR__ . '/../view/layout/header.php';
+        require __DIR__ . '/../view/public/layout/header.php';
         require $view;
-        require __DIR__ . '/../view/layout/footer.php';
+        require __DIR__ . '/../view/public/layout/footer.php';
+    }
+
+    protected function renderAdmin(string $view, array $data = []): void
+    {
+        extract($data);
+        require __DIR__ . '/../view/admin/layout/header.php';
+        require $view;
+        require __DIR__ . '/../view/admin/layout/footer.php';
     }
 
     protected function redirect(string $route): never

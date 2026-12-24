@@ -108,16 +108,17 @@ class Product
             'name' => 'p.name ASC',
             default => 'p.id DESC',
         };
-        $dataParams = array_merge($params, [$perPage, ($page - 1) * $perPage]);
+        $perPage = max(1, (int) $perPage);
+        $offset = ($page - 1) * $perPage;
         $stmt = $this->db->prepare("
             SELECT p.*, c.name AS category_name
             FROM products p
             LEFT JOIN categories c ON c.id = p.category_id
             $sqlWhere
             ORDER BY $orderBy
-            LIMIT ? OFFSET ?
+            LIMIT $perPage OFFSET $offset
         ");
-        $stmt->execute($dataParams);
+        $stmt->execute($params);
         return [
             'items' => $stmt->fetchAll(),
             'total' => $total,
@@ -146,5 +147,70 @@ class Product
         }
         $delete = $this->db->prepare("DELETE FROM categories WHERE id=?");
         return $delete->execute([$id]);
+    }
+
+    public function variants(int $productId): array
+    {
+        $stmt = $this->db->prepare("
+            SELECT id, size, stock
+            FROM product_sizes
+            WHERE product_id=? AND stock > 0
+            ORDER BY CAST(size AS UNSIGNED), size
+        ");
+        $stmt->execute([$productId]);
+        $variants = $stmt->fetchAll();
+        if ($variants) {
+            return $variants;
+        }
+
+        $product = $this->find($productId);
+        if (!$product || (int) $product['stock'] <= 0) {
+            return [];
+        }
+        return array_map(
+            static fn(string $size): array => ['id' => 0, 'size' => $size, 'stock' => (int) $product['stock']],
+            ['36', '37', '38', '39', '40', '41', '42', '43']
+        );
+    }
+
+    public function findVariant(int $variantId): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT ps.*, p.name, p.price, p.image
+            FROM product_sizes ps
+            JOIN products p ON p.id = ps.product_id
+            WHERE ps.id=?
+        ");
+        $stmt->execute([$variantId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function findVariantBySize(int $productId, string $size): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT ps.*, p.name, p.price, p.image
+            FROM product_sizes ps
+            JOIN products p ON p.id = ps.product_id
+            WHERE ps.product_id=? AND ps.size=? AND ps.stock > 0
+        ");
+        $stmt->execute([$productId, $size]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function saveSizes(int $productId, array $sizes, int $stockPerSize): void
+    {
+        $delete = $this->db->prepare("DELETE FROM product_sizes WHERE product_id=?");
+        $delete->execute([$productId]);
+
+        $stmt = $this->db->prepare("
+            INSERT INTO product_sizes (product_id, size, stock)
+            VALUES (?, ?, ?)
+        ");
+        foreach ($sizes as $size) {
+            $size = trim((string) $size);
+            if ($size !== '') {
+                $stmt->execute([$productId, $size, max(0, $stockPerSize)]);
+            }
+        }
     }
 }
