@@ -1,3 +1,7 @@
+<?php
+/** @var string $error */
+/** @var float|int $cartTotal */
+?>
 <section class="page-header">
     <span class="eyebrow">CHECKOUT</span>
     <h1>ข้อมูลการจัดส่ง</h1>

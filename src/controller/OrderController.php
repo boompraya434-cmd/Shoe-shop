@@ -61,5 +61,6 @@ class OrderController extends BaseController
     {
         http_response_code(404);
         $this->render(__DIR__ . '/../view/public/404.php', []);
+        exit;
     }
 }

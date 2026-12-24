@@ -1,3 +1,15 @@
+<?php
+/** @var array<int, array<string, mixed>> $products */
+/** @var array<int, array<string, mixed>> $categories */
+/** @var int|null $categoryId */
+/** @var string $search */
+/** @var float|null $minPrice */
+/** @var float|null $maxPrice */
+/** @var string $sort */
+/** @var int $page */
+/** @var int $pages */
+/** @var int $total */
+?>
 <section class="page-header">
     <span class="eyebrow">OUR COLLECTION</span>
     <h1>สินค้าทั้งหมด</h1>

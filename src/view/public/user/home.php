@@ -16,7 +16,7 @@
         </div>
     </div>
     <div class="category-grid">
-        <?php foreach ($categories as $category): ?>
+        <?php foreach (($categories ?? []) as $category): ?>
             <a class="category-card" href="?r=products&category=<?= $category['id'] ?>">
                 <span>👟</span>
                 <strong><?= htmlspecialchars($category['name']) ?></strong>

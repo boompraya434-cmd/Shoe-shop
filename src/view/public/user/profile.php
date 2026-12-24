@@ -1,3 +1,7 @@
+<?php
+/** @var array<string, mixed> $profile */
+/** @var string $error */
+?>
 <section class="auth-card profile-card">
     <span class="eyebrow">MY ACCOUNT</span>
     <h1>แก้ไขโปรไฟล์</h1>

@@ -1,7 +1,7 @@
 <section class="auth-card">
     <span class="eyebrow">JOIN SHOESHOP</span>
     <h1>สมัครสมาชิก</h1>
-    <?php if ($error): ?><div class="error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
+    <?php if (!empty($error)): ?><div class="error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
     <form method="post">
         <label>ชื่อผู้ใช้<input type="text" name="name" required></label>
         <label>อีเมล<input type="email" name="email" required></label>

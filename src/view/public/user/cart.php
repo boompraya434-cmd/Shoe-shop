@@ -1,3 +1,6 @@
+<?php
+/** @var float|int $cartTotal */
+?>
 <section class="page-header">
     <span class="eyebrow">YOUR BAG</span>
     <h1>ตะกร้าสินค้า</h1>
