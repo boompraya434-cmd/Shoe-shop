@@ -72,4 +72,79 @@ class Product
     {
         return $this->db->query("SELECT * FROM categories ORDER BY id")->fetchAll();
     }
+
+    public function paginate(?int $categoryId, string $search, ?float $minPrice, ?float $maxPrice, string $sort, int $page, int $perPage): array
+    {
+        $where = [];
+        $params = [];
+        if ($categoryId) {
+            $where[] = 'p.category_id = ?';
+            $params[] = $categoryId;
+        }
+        if ($search !== '') {
+            $where[] = '(p.name LIKE ? OR p.description LIKE ?)';
+            $params[] = '%' . $search . '%';
+            $params[] = '%' . $search . '%';
+        }
+        if ($minPrice !== null) {
+            $where[] = 'p.price >= ?';
+            $params[] = $minPrice;
+        }
+        if ($maxPrice !== null) {
+            $where[] = 'p.price <= ?';
+            $params[] = $maxPrice;
+        }
+        $sqlWhere = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $countStmt = $this->db->prepare("SELECT COUNT(*) FROM products p $sqlWhere");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pages);
+
+        $orderBy = match ($sort) {
+            'price-low' => 'p.price ASC',
+            'price-high' => 'p.price DESC',
+            'name' => 'p.name ASC',
+            default => 'p.id DESC',
+        };
+        $dataParams = array_merge($params, [$perPage, ($page - 1) * $perPage]);
+        $stmt = $this->db->prepare("
+            SELECT p.*, c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            $sqlWhere
+            ORDER BY $orderBy
+            LIMIT ? OFFSET ?
+        ");
+        $stmt->execute($dataParams);
+        return [
+            'items' => $stmt->fetchAll(),
+            'total' => $total,
+            'pages' => $pages,
+        ];
+    }
+
+    public function createCategory(string $name): bool
+    {
+        $stmt = $this->db->prepare("INSERT INTO categories (name) VALUES (?)");
+        return $stmt->execute([$name]);
+    }
+
+    public function updateCategory(int $id, string $name): bool
+    {
+        $stmt = $this->db->prepare("UPDATE categories SET name=? WHERE id=?");
+        return $stmt->execute([$name, $id]);
+    }
+
+    public function deleteCategory(int $id): bool
+    {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM products WHERE category_id=?");
+        $stmt->execute([$id]);
+        if ((int) $stmt->fetchColumn() > 0) {
+            return false;
+        }
+        $delete = $this->db->prepare("DELETE FROM categories WHERE id=?");
+        return $delete->execute([$id]);
+    }
 }

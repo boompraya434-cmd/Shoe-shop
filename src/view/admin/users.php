@@ -2,6 +2,7 @@
     <aside class="admin-nav">
         <h2>จัดการร้านค้า</h2>
         <a href="?r=admin">ภาพรวม</a><a href="?r=admin-products">สินค้า</a>
+        <a href="?r=admin-categories">หมวดหมู่</a>
         <a class="active" href="?r=admin-users">ผู้ใช้งาน</a><a href="?r=admin-orders">คำสั่งซื้อ</a>
     </aside>
     <div class="admin-content">

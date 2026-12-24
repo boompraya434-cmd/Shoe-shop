@@ -4,6 +4,21 @@
 </section>
 <section class="catalog-layout">
     <aside class="filters">
+        <form method="get" class="filter-form">
+            <input type="hidden" name="r" value="products">
+            <h3>ค้นหาและกรอง</h3>
+            <input type="text" name="search" placeholder="ค้นหาสินค้า" value="<?= htmlspecialchars($search ?? '') ?>">
+            <input type="number" name="min" min="0" placeholder="ราคาต่ำสุด" value="<?= htmlspecialchars((string) ($minPrice ?? '')) ?>">
+            <input type="number" name="max" min="0" placeholder="ราคาสูงสุด" value="<?= htmlspecialchars((string) ($maxPrice ?? '')) ?>">
+            <select name="sort">
+                <option value="latest" <?= ($sort ?? '') === 'latest' ? 'selected' : '' ?>>สินค้าล่าสุด</option>
+                <option value="price-low" <?= ($sort ?? '') === 'price-low' ? 'selected' : '' ?>>ราคาต่ำไปสูง</option>
+                <option value="price-high" <?= ($sort ?? '') === 'price-high' ? 'selected' : '' ?>>ราคาสูงไปต่ำ</option>
+                <option value="name" <?= ($sort ?? '') === 'name' ? 'selected' : '' ?>>ชื่อสินค้า</option>
+            </select>
+            <button class="button" type="submit">ค้นหา</button>
+            <a class="clear-filter" href="?r=products">ล้างตัวกรอง</a>
+        </form>
         <h3>หมวดหมู่</h3>
         <a class="<?= $categoryId === null ? 'active' : '' ?>" href="?r=products">ทั้งหมด</a>
         <?php foreach ($categories as $category): ?>
@@ -13,6 +28,7 @@
         <?php endforeach; ?>
     </aside>
     <div class="product-grid">
+        <p class="result-count">พบ <?= (int) $total ?> รายการ</p>
         <?php if (!$products): ?>
             <p class="empty">ไม่พบสินค้าในหมวดหมู่นี้</p>
         <?php endif; ?>
@@ -32,5 +48,12 @@
                 </div>
             </article>
         <?php endforeach; ?>
+        <?php if (($pages ?? 1) > 1): ?>
+            <div class="pagination">
+                <?php for ($i = 1; $i <= $pages; $i++): ?>
+                    <a class="<?= $i === $page ? 'active' : '' ?>" href="?r=products&category=<?= $categoryId ?>&search=<?= urlencode($search) ?>&min=<?= urlencode((string) $minPrice) ?>&max=<?= urlencode((string) $maxPrice) ?>&sort=<?= urlencode($sort) ?>&page=<?= $i ?>"><?= $i ?></a>
+                <?php endfor; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </section>

@@ -1,8 +1,15 @@
+<?php
+/** @var array{sales: float|int, order_count: int} $summary */
+/** @var int $productCount */
+/** @var int $userCount */
+/** @var array<int, array<string, mixed>> $dashboardOrders */
+?>
 <section class="admin-layout">
     <aside class="admin-nav">
         <h2>จัดการร้านค้า</h2>
         <a class="active" href="?r=admin">ภาพรวม</a>
         <a href="?r=admin-products">สินค้า</a>
+        <a href="?r=admin-categories">หมวดหมู่</a>
         <a href="?r=admin-users">ผู้ใช้งาน</a>
         <a href="?r=admin-orders">คำสั่งซื้อ</a>
         <a href="?r=home">ไปหน้าเว็บ</a>
@@ -23,7 +30,7 @@
             <table>
                 <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead>
                 <tbody>
-                <?php foreach (array_slice($orders, 0, 5) as $order): ?>
+                <?php foreach (array_slice($dashboardOrders, 0, 5) as $order): ?>
                     <tr><td>#<?= $order['id'] ?></td><td><?= htmlspecialchars($order['customer_name']) ?></td><td><?= number_format((float) $order['total']) ?> บาท</td><td><span class="status"><?= htmlspecialchars($order['status']) ?></span></td></tr>
                 <?php endforeach; ?>
                 </tbody>

@@ -2,11 +2,12 @@
     <aside class="admin-nav">
         <h2>จัดการร้านค้า</h2>
         <a href="?r=admin">ภาพรวม</a><a class="active" href="?r=admin-products">สินค้า</a>
+        <a href="?r=admin-categories">หมวดหมู่</a>
         <a href="?r=admin-users">ผู้ใช้งาน</a><a href="?r=admin-orders">คำสั่งซื้อ</a>
     </aside>
     <div class="admin-content">
         <section class="page-header"><span class="eyebrow">MANAGE</span><h1>จัดการสินค้า</h1></section>
-        <form class="admin-form" method="post" action="?r=admin-product-save">
+        <form class="admin-form" method="post" action="?r=admin-product-save" enctype="multipart/form-data">
             <input type="hidden" name="id" id="product-id" value="0">
             <label>ชื่อสินค้า<input name="name" id="product-name" required></label>
             <label>หมวดหมู่
@@ -17,6 +18,7 @@
             <label>ราคา<input type="number" name="price" id="product-price" min="0" step="0.01" required></label>
             <label>จำนวนสินค้า<input type="number" name="stock" id="product-stock" min="0" required></label>
             <label>ไอคอน / รูป<input name="image" id="product-image" placeholder="👟"></label>
+            <label>อัปโหลดรูป<input type="file" name="image_file" accept="image/jpeg,image/png,image/webp"></label>
             <label class="full">รายละเอียด<textarea name="description" id="product-description" rows="3"></textarea></label>
             <button class="button" type="submit">บันทึกสินค้า</button>
         </form>

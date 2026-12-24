@@ -30,4 +30,16 @@ class User
     {
         return $this->db->query("SELECT id, name, email, role, created_at FROM users ORDER BY id DESC")->fetchAll();
     }
+
+    public function updateProfile(int $id, string $name, string $email): bool
+    {
+        $stmt = $this->db->prepare("UPDATE users SET name=?, email=? WHERE id=?");
+        return $stmt->execute([$name, $email, $id]);
+    }
+
+    public function changePassword(int $id, string $password): bool
+    {
+        $stmt = $this->db->prepare("UPDATE users SET password=? WHERE id=?");
+        return $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+    }
 }

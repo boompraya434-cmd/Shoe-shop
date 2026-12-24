@@ -15,6 +15,7 @@
         <?php if (isset($_SESSION['user'])): ?>
             <?php if (isAdmin()): ?><a href="?r=admin">หลังบ้าน</a><?php endif; ?>
             <a href="?r=orders">คำสั่งซื้อ</a>
+            <a href="?r=profile">โปรไฟล์</a>
             <a href="?r=logout">ออกจากระบบ</a>
         <?php else: ?>
             <a href="?r=login">เข้าสู่ระบบ</a>
@@ -24,3 +25,8 @@
     </nav>
 </header>
 <main>
+<?php if (!empty($_SESSION['flash'])): ?>
+    <div class="flash <?= htmlspecialchars($_SESSION['flash']['type']) ?>">
+        <?= htmlspecialchars($_SESSION['flash']['message']) ?>
+    </div>
+<?php unset($_SESSION['flash']); endif; ?>

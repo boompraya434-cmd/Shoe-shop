@@ -31,6 +31,9 @@ class Order
             foreach ($cart as $item) {
                 $itemStmt->execute([$orderId, $item['id'], $item['name'], $item['price'], $item['quantity']]);
                 $stockStmt->execute([$item['quantity'], $item['id'], $item['quantity']]);
+                if ($stockStmt->rowCount() !== 1) {
+                    throw new RuntimeException('สินค้า "' . $item['name'] . '" มีสต็อกไม่เพียงพอ');
+                }
             }
 
             $this->db->commit();
