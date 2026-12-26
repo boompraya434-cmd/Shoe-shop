@@ -108,7 +108,6 @@ class Product
             'name' => 'p.name ASC',
             default => 'p.id DESC',
         };
-        $dataParams = array_merge($params, [$perPage, ($page - 1) * $perPage]);
         $stmt = $this->db->prepare("
             SELECT p.*, c.name AS category_name
             FROM products p
@@ -117,7 +116,13 @@ class Product
             ORDER BY $orderBy
             LIMIT ? OFFSET ?
         ");
-        $stmt->execute($dataParams);
+        $position = 1;
+        foreach ($params as $param) {
+            $stmt->bindValue($position++, $param, is_int($param) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue($position++, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue($position, ($page - 1) * $perPage, PDO::PARAM_INT);
+        $stmt->execute();
         return [
             'items' => $stmt->fetchAll(),
             'total' => $total,
